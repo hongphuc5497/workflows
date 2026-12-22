@@ -6,7 +6,7 @@ Shared GitHub Actions workflows for [@hongphuc5497](https://github.com/hongphuc5
 
 ### `notify-failure.yml`
 
-Sends Telegram (and optionally Slack) notifications on workflow failure.
+Sends Telegram and/or Slack notifications on workflow failure. All three secrets are optional; a channel with no secret is skipped.
 
 **Usage:**
 
@@ -102,11 +102,25 @@ the snippet above).
   validation). Supply a `GH_PAT` secret (a fine-grained PAT with `contents` +
   `pull-requests` write) if you want the sync PR's checks to run.
 
+## Workflows that run in this repo only
+
+These are not reusable (`workflow_call`); they guard the agent-ops tooling below.
+
+- `agent-ops-check.yml`: on pull requests, pushes to `main`/`master` and manual dispatch, runs `scripts/agent-ops-check.sh`; on failure it calls `notify-failure.yml`.
+- `stale-task-monitor.yml`: daily at 09:00 UTC (and manual dispatch), runs `scripts/agent-ops-tool.py check` and fails if a task is reported stale. GitHub disables scheduled workflows after 60 days without repo activity; re-enable it in the Actions tab if that happens.
+
+## Agent-ops tooling
+
+- `scripts/ao`: command-line entry point for the agent-ops tool (`scripts/agent-ops-tool.py`).
+- `scripts/init-repo.sh`: set up agent-ops files in another repo.
+- `scripts/install-integration.sh`: install an agent integration; see `docs/supported-integrations.md` for the supported list.
+- `scripts/agent-ops-check.sh`: validation run by `agent-ops-check.yml`.
+
 ## Secrets Required
 
 | Secret | Required | Purpose |
 |--------|----------|---------|
-| `TELEGRAM_BOT_TOKEN` | ✅ | Telegram bot token for failure alerts |
-| `TELEGRAM_CHAT_ID` | ✅ | Telegram chat/group ID to send alerts to |
+| `TELEGRAM_BOT_TOKEN` | ❌ | Telegram bot token for failure alerts (skipped if not set) |
+| `TELEGRAM_CHAT_ID` | ❌ | Telegram chat/group ID to send alerts to (skipped if not set) |
 | `SLACK_WEBHOOK_URL` | ❌ | Slack webhook URL (skipped if not set) |
 | `GH_PAT` | ❌ | PAT for `upstream-sync.yml` PRs (falls back to `GITHUB_TOKEN`) |
