@@ -76,7 +76,7 @@ jobs:
     with:
       sync-command: "python3 scripts/sync_upstreams.py --apply --pr"
       # optional, with defaults shown:
-      python-version: "3.11"
+      python-version: "3.12"
       setup-python: true
       pip-packages: "" # e.g. "pyyaml requests"
       pr-base: "main"
