@@ -5,13 +5,19 @@ on:
     - cron: '0 9 * * *'  # Daily at 9 AM UTC
   workflow_dispatch:
 
+permissions:
+  contents: read
 jobs:
   check-stale:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check for stale tasks
         run: |
+          if [ ! -f .ai/protocol.md ]; then
+            echo "No committed .ai/ runtime; nothing to check."
+            exit 0
+          fi
           if python3 scripts/agent-ops-tool.py check 2>&1 | grep -q '"stale": true'; then
             echo "STALE_TASK=true" >> "$GITHUB_ENV"
             python3 scripts/agent-ops-tool.py status
