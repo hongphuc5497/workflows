@@ -24,7 +24,7 @@ on:
         description: "Python version to set up (ignored when setup-python is false)."
         required: false
         type: string
-        default: "3.11"
+        default: "3.12"
       setup-python:
         description: "Whether to set up Python before running the sync command."
         required: false
